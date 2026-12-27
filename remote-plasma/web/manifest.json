@@ -1,0 +1,1 @@
+{"name": "ريموت البلازما", "short_name": "ريموت البلازما", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#12161c", "theme_color": "#12161c", "lang": "ar", "dir": "rtl", "icons": [{"src": "icon512.png", "sizes": "512x512", "type": "image/png"}, {"src": "icon180.png", "sizes": "180x180", "type": "image/png"}]}
