@@ -93,6 +93,7 @@ function drawFar(){var H={};try{H=JSON.parse(N.home())}catch(e){}var h='<div cla
  h+='<div class="lab" style="margin-top:28px">إذا هذا الجهاز هو اللي يبقى بالبيت</div>';
  if(!H.on)h+='<button class="big sec" data-a="hon">خليه جهاز البيت</button>';
  else{h+='<div class="code"><small>رمز الربط</small><b dir="ltr">'+fmt(H.code)+'</b>'+qrSvg('RP1:'+H.code)+'<small>'+(H.net?'مربوط بالإنترنت وينتظر الأوامر':'يشتغل على الشبكة بس. جاي يحاول يتصل بالإنترنت')+'</small></div>';
+  if(H.page)h+='<button class="big sec" data-a="hios">باركود الآيفون بدون إنترنت</button>';
   if(!H.bat)h+='<button class="big sec" data-a="bat">خليه ما يتوقف بالخلفية</button>';
   if(!H.acc)h+='<button class="big sec" data-a="acc">فعّل إذن الرجوع والأسهم</button>';
   h+='<button class="big sec" data-a="hnew">غيّر الرمز</button><button class="big bad" data-a="hoff">وقّف استلام الأوامر</button>'}
@@ -273,6 +274,7 @@ var ACT={detect:function(){var e=emits();if(!e.length){toast('لازم موبا�
  back:function(){goBack()},add:openAdd,help:help,close:closeSheet,opts:opts,
  far:function(){drawFar();show('far')},
  hon:function(){N.setHome(true);setTimeout(drawFar,600);setTimeout(function(){if(cur==='far')drawFar()},5000)},hoff:function(){N.setHome(false);setTimeout(drawFar,400)},
+ hios:function(){var u='';try{u=JSON.parse(N.home()).page}catch(e){}if(!u){toast('هذا الجهاز مو مربوط بشبكة');return}sheet('<h2>الآيفون بدون إنترنت</h2><p>خلي الآيفون على نفس الواي فاي، وافتح الكاميرا العادية ووجهها هنا. ينفتح الريموت.</p><div class="code">'+qrSvg(u)+'</div>')},
  hnew:function(){N.newCode();setTimeout(drawFar,400);toast('تغيّر الرمز. اربط موبايلك من جديد')},
  bat:function(){if(!N.openSet('bat'))toast('هذا الجهاز ما بيه هالخيار')},acc:function(){if(!N.openSet('acc'))toast('هذه الشاشة ما بيها إعدادات. باقي الأزرار تشتغل')},
  scanqr:scanQr,hubgo:function(){linkHome($('hc').value.toUpperCase().replace(/[^A-Z0-9]/g,''))},
@@ -285,7 +287,7 @@ var ACT={detect:function(){var e=emits();if(!e.length){toast('لازم موبا�
  all:function(){startTest(TYN[A.t],allIdx())},gen:function(e){var g=GEN[A.t][+e.i];startTest(g[0],allIdx(g[2]))},br:function(e){startTest(AR[e.b]||e.b,brands()[e.b])},
  scan:function(){R=null;$('found').innerHTML='<div class="lab">جاي أدوّر، ياخذ حوالي ربع دقيقة…</div>';raw({op:'scan'},brCode(),45000,function(ok,d){if(cur!=='add'||!$('found'))return;if(!ok){$('found').innerHTML='';toast(eMsg(d),4000);return}R=d;drawFound()})},
  pick:function(e){pick(R.found[+e.i])},pcgo:function(){var c=$('pc').value.trim();raw({op:'at2',ip:PC.x.ip,code:c},PC.c,15000,function(ok,d){closeSheet();if(!ok){toast(eMsg(d)+'. اختار الشاشة من جديد',4000);return}PC.fin(d.cred)})},
- probe:function(e){sheet('<h2>فحص الجهاز</h2><p>ياخذ لحد دقيقة. لا تطلع من التطبيق.</p><div class="note">جاي أفحص…</div>');raw({op:'probe',ip:e.b},brCode(),120000,function(ok,d){if(!ok){closeSheet();toast(eMsg(d));return}PT=d.text;sheet('<h2>خلص الفحص</h2><p>التقرير بيه معلومات الجهاز بس. انسخه ودزه بالمحادثة.</p><button class="big" data-a="cp">انسخ التقرير</button><button class="big sec" data-a="sh">شاركه</button><button class="big bad" style="color:var(--dim)" data-a="close">سد</button>')})},
+ probe:function(e){sheet('<h2>فحص الجهاز</h2><p>ياخذ دقيقتين تقريبًا. خلي الجهاز شغال ولا تطلع من التطبيق.</p><div class="note" id="prw">جاي أدوّر على المنافذ…</div>');raw({op:'probe',ip:e.b},brCode(),280000,function(ok,d){if(!ok){closeSheet();toast(eMsg(d));return}PT=d.text;sheet('<h2>خلص الفحص</h2><p>التقرير بيه معلومات الجهاز بس. انسخه ودزه بالمحادثة.</p><button class="big" data-a="cp">انسخ التقرير</button><button class="big sec" data-a="sh">شاركه</button><button class="big bad" style="color:var(--dim)" data-a="close">سد</button>')},function(t){if($('prw'))$('prw').textContent='جاي أسأل المنفذ '+t})},
  cp:function(){N.copy(PT);toast('انتسخ')},sh:function(){N.share(PT)},
  askt:askFire,asky:askYes,askn:askNo,askx:function(){Q.i=99;askNext()},
  arr:function(){T=null;var d=D,k=d.k,v=[];closeSheet();DB.forEach(function(x,i){if(x.t===d.t&&k.vu&&same(x.k.vu,k.vu)&&(!x.k.vd||!k.vd||same(x.k.vd,k.vd)))v.push(i)});if(!v.length){toast('ما لكيت نسخ ثانية لهذا الريموت');return}arrange(v,d.em,d.t,function(nk,nv){d.k=nk;d.v=nv;d.vi=0;save();openRem(d);toast('ترتبت الأزرار')})},
