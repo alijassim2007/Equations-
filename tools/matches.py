@@ -11,6 +11,7 @@ AR = {
  'koln':'كولن','union berlin':'يونيون برلين','mainz':'ماينز','leverkusen':'باير ليفركوزن','dortmund':'بوروسيا دورتموند','monchengladbach':'مونشنغلادباخ','frankfurt':'آينتراخت فرانكفورت','augsburg':'أوغسبورغ','bayern':'بايرن ميونخ','schalke':'شالكه','hamburger':'هامبورغ','leipzig':'لايبزيغ','freiburg':'فرايبورغ','paderborn':'بادربورن','elversberg':'إلفرسبرغ','bremen':'فيردر بريمن','hoffenheim':'هوفنهايم','stuttgart':'شتوتغارت',
  'auxerre':'أوكسير','monaco':'موناكو','angers':'أنجيه','troyes':'تروا','lorient':'لوريان','le havre':'لو هافر','le mans':'لومان','lille':'ليل','nice':'نيس','lyon':'ليون','marseille':'مارسيليا','paris fc':'باريس إف سي','paris saint germain':'باريس سان جيرمان','strasbourg':'ستراسبورغ','lens':'لانس','brest':'بريست','rennes':'رين','rennais':'رين','toulouse':'تولوز',
  'zawra':'الزوراء','shorta':'الشرطة','quwa al jawiya':'القوة الجوية','talaba':'الطلبة','karma':'الكرمة','karkh':'الكرخ','naft maysan':'نفط ميسان','al naft':'النفط','kahrabaa':'الكهرباء','zakho':'زاخو','duhok':'دهوك','newroz':'نوروز','erbil':'أربيل','karbala':'كربلاء','minaa':'الميناء','diyala':'ديالى','mosul':'الموصل','gharraf':'الغراف','jolan':'الجولان','golan':'الجولان','shamal':'غاز الشمال','najaf':'النجف','qasim':'القاسم','hudod':'الحدود',
+ 'zawraa':'الزوراء','naft':'النفط','ettifaq':'الاتفاق','fayha':'الفيحاء','kholood':'الخلود','hazem':'الحزم','hazm':'الحزم','taawoun':'التعاون','taawon':'التعاون','fateh':'الفتح','shabab':'الشباب','khaleej':'الخليج','riyadh':'الرياض','damac':'ضمك','okhdood':'الأخدود','najma':'النجمة','neom':'نيوم','qadisiyah':'القادسية','qadsiah':'القادسية','diriyah':'الدرعية',
  'al nassr':'النصر','al hilal':'الهلال','al ittihad':'الاتحاد','al ahli':'الأهلي','iraq':'العراق','saudi arabia':'السعودية','jordan':'الأردن','qatar':'قطر','iran':'إيران','uae':'الإمارات','japan':'اليابان','south korea':'كوريا الجنوبية'}
 def key(n):
     n = unicodedata.normalize('NFKD', n).encode('ascii', 'ignore').decode().lower().replace("'", '')
@@ -21,7 +22,7 @@ def club(n):
     k = ' ' + key(n) + ' '
     if k.strip().startswith('deportivo la') or 'la coruna' in k: return 'deportivo la coruna'
     for x in KEYS:
-        if ' ' + x + ' ' in k: return {'internazionale': 'inter', 'atletico de madrid': 'atletico madrid', 'rennais': 'rennes', 'golan': 'jolan'}.get(x, x)
+        if ' ' + x + ' ' in k: return {'internazionale': 'inter', 'atletico de madrid': 'atletico madrid', 'rennais': 'rennes', 'golan': 'jolan', 'zawraa': 'zawra', 'al naft': 'naft', 'hazm': 'hazem', 'taawon': 'taawoun', 'qadsiah': 'qadisiyah'}.get(x, x)
     if 'lyonnais' in k: return 'lyon'
     if 'brestois' in k: return 'brest'
     return k.strip()
