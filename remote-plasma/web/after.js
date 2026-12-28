@@ -18,6 +18,6 @@ if(N.lanweb){Object.assign(ERR,{lankey:'الباركود تغيّر. اقرا ا
  if(k&&hubs.length){hubs=[hubs[0]];hubs[0].code=k;devs=devs.filter(function(d){return d.drv!=='self'||d.br===hubs[0].id});save()}
  var h8=home;home=function(){h8();$('home').insertAdjacentHTML('afterbegin',RP_KEY?'<div class="note">هاي الصفحة تتحكم بالبلازما مباشر، بدون إنترنت.</div>':'<div class="note warn">افتح الصفحة من الباركود اللي على شاشة البلازما.</div>')};
  drawFar=function(){$('far').innerHTML='<div class="note">هاي الصفحة تشتغل بنفس الواي فاي بس. حتى تتحكم من برة البيت افتح نسخة الآيفون العادية.</div><button class="big" data-a="wfar">افتحها</button>'};ACT.wfar=function(){location.href=WEBAPP};
- var pk9=pack;pack=function(d){return d.drv==='self'?null:pk9(d)};
+ var pk9=pack;pack=function(d){return d.drv==='self'||d.mode==='net'?null:pk9(d)};
  setTimeout(function(){if(!k)return;var d=devs.filter(function(x){return x.drv==='self'})[0];if(d)openRem(d);else linkHome(k)},0)}
 })();

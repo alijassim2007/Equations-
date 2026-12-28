@@ -111,7 +111,8 @@ function openAdd(){var e=emits();A={t:'tv',mode:e.length?'ir':'net',em:e.length?
 function seg(a,k,o){return'<div class="seg">'+o.map(function(x){return'<button data-a="'+a+'" data-v="'+x[0]+'" class="'+(k==x[0]?'on':'')+'">'+esc(x[1])+'</button>'}).join('')+'</div>'}
 function drawAdd(){var h='<div class="lab">شلون تتحكم؟</div>'+seg('mo',A.mode,[['net','الشبكة'],['ir','الشعاع']]);
  if(A.mode==='net'){var b=brs();h+='<div class="note" style="margin-top:14px">اربط البلازما أو الستلايت بنفس الواي فاي، أو بنقطة البث من هذا الموبايل، واضغط «دوّر».</div>';
-  if(b.length)h+='<div class="lab">منين يدوّر؟</div>'+seg('sbr',A.br,[['','هذا الموبايل']].concat(b.map(function(x){return[x.id,x.name]})));
+  if(N.web&&b.length&&!hubOf(+A.br))A.br=b[0].id;if(N.web)h=h.replace(/<div class="note"[^]*$/,'<div class="note" style="margin-top:14px">للستلايت: لازم يكون على نفس الواي فاي مال البلازما. البلازما تدوّر عليه، وهي توصّل أوامرك إله.</div>');
+  if(b.length>(N.web?1:0))h+='<div class="lab">منين يدوّر؟</div>'+seg('sbr',A.br,(N.web?[]:[['','هذا الموبايل']]).concat(b.map(function(x){return[x.id,x.name]})));
   h+='<button class="big" style="margin-top:12px" data-a="scan">دوّر على الأجهزة</button><div id="found"></div><button class="big sec" style="margin-top:14px" data-a="mo" data-v="ir">اختار من أسماء الأجهزة</button>'}
  else{var e=emits();h+='<div class="lab">منو يرسل الشعاع؟</div>';
   if(!e.length){h+='<div class="note warn">هذا الموبايل ما بيه مرسل شعاع. يشتغل بوحدة من هاي:<br>• قطعة برودلنك بالواي فاي، ضيفها من «الشبكة»<br>• موبايل قديم بيه شعاع يبقى بالبيت، من «التحكم من بعيد»</div>'}
