@@ -23,8 +23,12 @@ var good={},found={};
 var woke=0;
 /* إذا تطبيق الشاشة نايم، نصحّيه من الشبكة أو عن طريق جهاز بيت ثاني */
 function wakeUp(t,cb){var P=[];if(N.lan(''))P.push('');brs().forEach(function(b){if(b.id!==t.br)P.push(b.code)});if(!P.length||woke>Date.now()-60000){cb(false);return}woke=Date.now();toast('الشاشة ما جاوبت، جاي أصحّيها…',15000);
- (function nx(){if(!P.length){cb(false);return}raw({op:'wake'},P.shift(),25000,function(ok,d){if(ok&&d.n)setTimeout(function(){cb(true)},2500);else nx()})})()}
-function route(t,req,cb0,ms,say){var cb=t.drv!=='self'?cb0:function(ok,d){if(!ok&&d==='home')wakeUp(t,function(w){if(w)route1(t,req,cb0,ms,say);else cb0(ok,d)});else cb0(ok,d)};route1(t,req,cb,ms,say)}
+ (function nx(){if(!P.length){cb(false);return}raw({op:'wake',ip:(hubOf(t.br)||{}).ip||''},P.shift(),25000,function(ok,d){if(ok&&d.n)setTimeout(function(){cb(true)},2500);else nx()})})()}
+/* التطبيق على البلازما واقف بعد الطفي: الأزرار تروح مباشر لبرنامج العرض اللي بالبلازما بنفس الواي فاي */
+var DK={},dkAsk=0;
+function direct(t,req,cb,no){var b=hubOf(t.br);if(t.drv!=='self'||req.op!=='key'||N.web||!b||!b.ip||!N.lan(b.ip)){no();return}raw({op:'key',drv:'es',ip:b.ip,k:req.k,tmo:1500},'',5000,function(ok,d){if(!ok){delete DK[b.id];no();return}DK[b.id]=Date.now();cb(true,d);if(Date.now()-dkAsk>600000){dkAsk=Date.now();DT=t;sheet('<h2>التطبيق على البلازما واقف</h2><p>جاي أتحكم بيها مباشر، بس الماوس والعرض وباقي الشغلات تحتاجه شغال. إذا شغّلته، ينفتح على البلازما كم ثانية ويرجع.</p><button class="big" data-a="dkgo">شغّله هسه</button><button class="big bad" style="color:var(--dim)" data-a="close">لا، خليه</button>')}})}
+var DT=null;
+function route(t,req,cb0,ms,say){var z=DK[t.br];if(z&&Date.now()-z<90000)direct(t,req,cb0,function(){route1(t,req,cb0,ms,say)});else route1(t,req,function(ok,d){if(!ok&&d==='home')direct(t,req,cb0,function(){wakeUp(t,function(w){if(w)route1(t,req,cb0,ms,say);else cb0(ok,d)})});else cb0(ok,d)},ms,say)}
 function route1(t,req,cb,ms,say){var key=t.id,P=[];
  if(t.drv!=='self'&&N.lan(t.ip))P.push('');brs(t.br).forEach(function(b){if(t.drv!=='self'||b.id===t.br)P.push(b.code)});
  var g=good[key];if(g!=null&&P.indexOf(g)>0){P.splice(P.indexOf(g),1);P.unshift(g)}
@@ -272,7 +276,8 @@ function detect(d,em){DT={d:d,em:em,n:0,stop:false};var x=DT,G=[],seen={};A.t='t
  .catch(function(e){if(DT===x)DT=null;if(e==='stop')return;if(cur==='ask')openRem(d);toast(e==='none'?'البلازما ما استلمت ولا رمز. قرّب مرسل الشعاع ووجهه على عدستها':e==='front'?'افتح التطبيق على البلازما وخليه مفتوح، وجرّب':e==='ir'?'مرسل الشعاع ما اشتغل':eMsg(e),6000)})}
 var ACT={detect:function(){var e=emits();if(!e.length){toast('لازم موبايل بيه شعاع. افتح التطبيق من الموبايل الثاني، أو اربطه كجهاز بيت',5500);return}closeSheet();detect(D,e[0][0])},detstop:function(){if(DT)DT.stop=true;DT=null;openRem(D)},
  irgo:function(){addNum(+$('irn').value.replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}))},
- strong:function(){closeSheet();toast('جاي أفعّله. إذا طلعت رسالة على الشاشة وافق عليها',12000);route(D,{op:'strong'},function(ok,d){toast(!ok?eMsg(d):d.r==='ok'?'تمام، صارت تشتغل لحالها بعد الطفي':'هذه الشاشة ما تسمح من بعيد. اضغط نفس الزر من التطبيق على الشاشة',5500)},75000)},
+ dkgo:function(){closeSheet();woke=0;wakeUp(DT,function(w){if(w)delete DK[DT.br];toast(w?'اشتغل':'ما كدرت أشغله. افتحه من البلازما',4000)})},
+ strong:function(){closeSheet();toast('جاي أفعّله. إذا طلعت رسالة على الشاشة وافق عليها',12000);route(D,{op:'strong'},function(ok,d){toast(!ok?eMsg(d):d.r==='ok'?'تمام، صارت تشتغل لحالها بعد الطفي':'هذه الشاشة ما تسمح من بعيد. افتح التطبيق عليها واضغط «خليه يشتغل لحاله»، واختار «عن طريق الشاشة الرئيسية»',8000)},75000)},
  back:function(){goBack()},add:openAdd,help:help,close:closeSheet,opts:opts,
  far:function(){drawFar();show('far')},
  hon:function(){N.setHome(true);setTimeout(drawFar,600);setTimeout(function(){if(cur==='far')drawFar()},5000)},hoff:function(){N.setHome(false);setTimeout(drawFar,400)},
