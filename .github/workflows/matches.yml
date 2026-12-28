@@ -1,8 +1,10 @@
 name: matches
 on:
   schedule:
-    - cron: '23 1,9,17 * * *'
+    - cron: '23 1-23/2 * * *'
   workflow_dispatch:
+  push:
+    paths: [tools/matches.py]
 permissions:
   contents: write
 concurrency: matches
@@ -15,6 +17,7 @@ jobs:
       - run: python3 tools/matches.py remote-plasma/matches.json
         env:
           HIGHLIGHTLY_KEY: ${{ secrets.HIGHLIGHTLY_KEY }}
+          FULL: ${{ github.event_name != 'schedule' && '1' || '0' }}
       - run: |
           git config user.name matches
           git config user.email actions@users.noreply.github.com
