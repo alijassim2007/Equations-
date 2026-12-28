@@ -127,7 +127,7 @@ if not IR:
     for m in OLD.get('m', []):
         if m['l'] == 'iq' and (m.get('c') or m.get('p')): M[m['i']] = m; seen.add('|'.join(sorted(x.replace('_', ' ') for x in m['i'][3:].split('-'))))
 for pr, (t, h, a) in HL.items():
-    if pr not in seen: add('iq', h, a, datetime.fromtimestamp(t / 1000, timezone.utc), True); M['iq-' + club(h).replace(' ', '_') + '-' + club(a).replace(' ', '_')]['q'] = 1
+    if pr not in seen and (cnt[t] < 3 or not IR): add('iq', h, a, datetime.fromtimestamp(t / 1000, timezone.utc), True); M['iq-' + club(h).replace(' ', '_') + '-' + club(a).replace(' ', '_')]['q'] = 1
 lo = (now - timedelta(hours=6)).timestamp() * 1000; hi = (now + timedelta(days=45)).timestamp() * 1000
 L = sorted((m for m in M.values() if lo <= m['t'] <= hi), key=lambda m: (m['t'], m['i']))
 if not L and miss: sys.exit('no data')
