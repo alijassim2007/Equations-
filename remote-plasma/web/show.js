@@ -142,3 +142,14 @@ var setPage9=setPage;setPage=function(){setPage9();var x=document.querySelector(
 var goBack9=window.goBack;window.goBack=function(){if(cur==='board'&&!$('shade').classList.contains('on')){closeBoard();return true}if($('shade').classList.contains('on')&&N.nfcEnd)N.nfcEnd();if(cur==='page')clearInterval(VT);if(cur==='mouse'&&V.d===D&&V.home){castPage();return true}return goBack9()};
 var scDraw9=scDraw;scDraw=function(){scDraw9();var x=document.querySelector('#page [data-a="scsave"]');if(x&&SE&&SE.id&&N.nfc&&N.nfc()!=='no')x.insertAdjacentHTML('afterend','<button class="big sec" data-a="nfcs">سوي ملصق يشغّله</button>')};
 ACT.opts=function(){opts()};
+/* ================= ستلايت ميكاست (لايون) ================= */
+var ML=null;
+function mcLearn(){var d=D,k=EK,u={},L=[],q=function(c){var x='x'+('0'+c.toString(16)).slice(-2);if(!u[x]&&L.indexOf(x)<0)L.push(x)},i;closeSheet();[2,5,6,7,8,9,10,11,12,13,14,16,17,18,19,20,21,102].forEach(function(c){u['x'+('0'+c.toString(16)).slice(-2)]=1});if(d.mk)Object.keys(d.mk).forEach(function(y){if(y!==k)u[d.mk[y]]=1});
+ [1,22,15,4,3].forEach(q);for(i=23;i<64;i++)q(i);for(i=96;i<128;i++)q(i);for(i=64;i<96;i++)q(i);q(0);ML={d:d,k:k,L:L,i:0};page('زر '+NM[k],'',function(){openRem(d)});mcDraw()}
+function mcDraw(){$('page').innerHTML='<div class="count"><b>'+(ML.i+1)+'</b><span>من '+ML.L.length+'</span></div><div class="note">اضغط «أرسل» وشوف الستلايت. إذا سوى شغل زر '+NM[ML.k]+' اضغط «هذا هو»، وإذا لا اضغط «التالي». إذا طلعت رسالة تأكيد بالستلايت، اختار «لا».</div><button class="big" style="min-height:84px" data-a="mcsend">أرسل</button><button class="big sec" data-a="mcok">هذا هو</button><div class="two"><button class="big sec" data-a="mcmv" data-v="1">التالي</button><button class="big sec" data-a="mcmv" data-v="-1">السابق</button></div>'}
+function mcSend(){N.vibrate();route(ML.d,{op:'key',drv:'mc',k:ML.L[ML.i]},function(ok,r){if(!ok)toast(eMsg(r),3500)})}
+var reset9=ACT.reset;
+Object.assign(ACT,{mcl:mcLearn,mcsend:mcSend,mcmv:function(e){ML.i=Math.max(0,Math.min(ML.L.length-1,ML.i+ +e.v));mcDraw();mcSend()},mcok:function(){var d=ML.d;d.mk=d.mk||{};d.mk[ML.k]=ML.L[ML.i];save();openRem(d);toast('انحفظ زر '+NM[ML.k])},
+ reset:function(e){if(D.mk&&D.mk[EK]){delete D.mk[EK];save()}reset9(e)},
+ mcip:function(){sheet('<h2>رقم الستلايت بالشبكة</h2><p>تلكاه بالستلايت: إعدادات الشبكة أو الواي فاي، ويكون مثل 192.168.1.5</p><input class="inp" id="mci" dir="ltr" inputmode="decimal" autocomplete="off"><button class="big" style="margin-top:12px" data-a="mcip2">اربط</button>')},
+ mcip2:function(){var v=$('mci').value.trim();if(!/^(\d{1,3}\.){3}\d{1,3}$/.test(v)){toast('الرقم مو صحيح');return}closeSheet();pick({drv:'mc',ip:v,name:'ستلايت لايون',ident:''})}});

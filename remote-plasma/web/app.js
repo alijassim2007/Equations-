@@ -44,7 +44,7 @@ function emit(em,code,done){var e=IR.encode(code),req={op:'tx',f:e.f,p:e.p.join(
 function emits(){var a=[];if(hasIr)a.push(['phone','هذا الموبايل']);hubs.forEach(function(h){if(h.type==='blk')a.push([h.id,h.name]);else if(h.ir)a.push([h.id,h.name])});return a}
 function hubOf(id){return hubs.filter(function(h){return h.id===id})[0]}
 var FB={sat:{up:'cu',dn:'cd',lf:'vd',rt:'vu',cu:'up',cd:'dn',vd:'lf',vu:'rt',bk:'ex',ex:'bk',li:'ok'},tv:{bk:'ex',ex:'bk',pw:'poff'}};
-function codeOf(d,k){if(d.x&&d.x[k])return d.x[k];if(d.mode==='net'){var K=d.ks||[],f=FB[d.t][k];return K.indexOf(k)>=0?{n:k}:f&&K.indexOf(f)>=0&&d.drv!=='gm'?{n:f}:null}var g=FB[d.t][k];return d.k[k]||(g&&d.k[g])||null}
+function codeOf(d,k){if(d.mk&&d.mk[k])return{n:d.mk[k]};if(d.x&&d.x[k])return d.x[k];if(d.mode==='net'){var K=d.ks||[],f=FB[d.t][k];return K.indexOf(k)>=0?{n:k}:f&&K.indexOf(f)>=0&&d.drv!=='gm'?{n:f}:null}var g=FB[d.t][k];return d.k[k]||(g&&d.k[g])||null}
 function has(d,k){return!!((d.m&&d.m[k])||codeOf(d,k))}
 function sendKey(d,k,done){var c=codeOf(d,k);if(!c){done&&done(false);return}
  if(c.n){busy++;led();var r={op:'key',drv:d.drv,k:c.n};['cred','ctl','port','ident'].forEach(function(x){if(d[x])r[x]=d[x]});
@@ -70,7 +70,7 @@ function sheet(h){$('sheet').innerHTML=h;$('shade').classList.add('on');$('sheet
 function closeSheet(){$('shade').classList.remove('on')}
 $('shade').addEventListener('click',function(e){if(e.target===this)closeSheet()});
 var TV='<svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="12.5" rx="2"/><path d="M8 20.5h8"/></svg>',SAT='<svg viewBox="0 0 24 24"><path d="M4 10a10 10 0 0 0 10 10zM9 15l5-5M14 4a6 6 0 0 1 6 6M14 8a2 2 0 0 1 2 2M8 20h5"/></svg>';
-function drvName(d){return{gm:'ستلايت',e2:'ستلايت',at:'شاشة أندرويد',lg:'شاشة إل جي',ss:'شاشة سامسونج',es:'شاشة ذكية',br:'جهاز بيه تطبيقنا',adb:'أندرويد بخيارات المطور',dl:'الصوت بس',blk:'قطعة شعاع بالواي فاي',self:'شاشة جهاز البيت'}[d]||d}
+function drvName(d){return{gm:'ستلايت',mc:'ستلايت ميكاست (لايون)',e2:'ستلايت',at:'شاشة أندرويد',lg:'شاشة إل جي',ss:'شاشة سامسونج',es:'شاشة ذكية',br:'جهاز بيه تطبيقنا',adb:'أندرويد بخيارات المطور',dl:'الصوت بس',blk:'قطعة شعاع بالواي فاي',self:'شاشة جهاز البيت'}[d]||d}
 function home(){var h='';
  if(!devs.length)h+='<div class="empty">'+TV+'<b>ضيف أول جهاز</b>بلازما أو ستلايت، وتتحكم بيه من موبايلك</div>';
  devs.forEach(function(d,i){h+='<button class="dev" data-a="open" data-i="'+i+'">'+(d.t==='tv'?TV:SAT)+'<div><b>'+esc(d.name)+'</b><span>'+(d.mode==='net'?'شبكة · '+drvName(d.drv):'شعاع')+'</span></div></button>'});
@@ -126,12 +126,12 @@ function drawFound(){var f=$('found');if(!f)return;if(!R){f.innerHTML='';return}
  R.found.forEach(function(x,i){h+='<button class="row" data-a="pick" data-i="'+i+'"><b>'+esc(x.name||drvName(x.drv))+'</b><small>'+drvName(x.drv)+' · <span dir="ltr">'+esc(x.ip)+'</span></small></button>'});
  if(!R.found.length)h+='<div class="note" style="margin-top:14px">ما لكيت جهاز أعرفه. تأكد هو شغال ومربوط بنفس الشبكة.</div>';
  if(R.other.length){h+='<div class="lab">أجهزة ثانية على الشبكة. إذا جهازك منها، افحصه ودزلي التقرير حتى أضيفه</div>';R.other.slice(0,30).forEach(function(ip){h+='<button class="row" data-a="probe" data-b="'+esc(ip)+'"><b dir="ltr">'+esc(ip)+'</b><small>افحص</small></button>'})}
- f.innerHTML=h}
+ h+='<button class="big sec" style="margin-top:14px" data-a="mcip">ستلايتي لايون وما طلع</button>';f.innerHTML=h}
 function brCode(){var b=hubOf(+A.br);return b?b.code:''}
 function pick(x){if(x.drv==='br'){drawFar();show('far');$('hc').focus();toast('اكتب الرمز اللي طالع على شاشة الجهاز',4000);return}var c=brCode(),base={drv:x.drv,ip:x.ip};['port','ctl','ident'].forEach(function(k){if(x[k])base[k]=x[k]});
  if(x.drv==='blk'){toast('جاي أربط القطعة…',8000);raw(Object.assign({op:'blk'},x),c,9000,function(ok,d){if(!ok){toast(x.lock?'سد القفل من تطبيق برودلنك وجرّب':eMsg(d),4000);return}var h=hubs.filter(function(v){return v.mac===x.mac})[0]||{id:Date.now(),type:'blk',mac:x.mac,ident:x.mac,drv:'blk',name:'قطعة الشعاع'};Object.assign(h,{ip:x.ip,dt:x.dt,bk:d.bk,bi:d.bi,br:+A.br||0});if(hubs.indexOf(h)<0)hubs.push(h);save();A.mode='ir';A.em=h.id;drawAdd();toast('انربطت القطعة، هسه اختار جهازك')});return}
  function fin(cred){toast('جاي أتصل…',9000);if(cred)base.cred=cred;raw(Object.assign({op:'open'},base),c,75000,function(ok,d){if(!ok){toast(eMsg(d),4000);return}
-  var v=devs.filter(function(y){return y.mode==='net'&&y.drv===x.drv&&(x.ident?y.ident===x.ident:y.ip===x.ip)})[0]||{id:Date.now(),mode:'net',drv:x.drv,k:{},t:x.drv==='gm'||x.drv==='e2'?'sat':'tv',name:(d.name||x.name||drvName(x.drv)).slice(0,30)};
+  var v=devs.filter(function(y){return y.mode==='net'&&y.drv===x.drv&&(x.ident?y.ident===x.ident:y.ip===x.ip)})[0]||{id:Date.now(),mode:'net',drv:x.drv,k:{},t:x.drv==='gm'||x.drv==='e2'||x.drv==='mc'?'sat':'tv',name:(d.name||x.name||drvName(x.drv)).slice(0,30)};
   Object.assign(v,{ip:x.ip,ident:d.ident||x.ident||'',ks:d.keys,br:+A.br||0});if(d.port)v.port=d.port;if(x.ctl)v.ctl=x.ctl;if(d.cred||cred)v.cred=d.cred||cred;if(devs.indexOf(v)<0)devs.push(v);save();openRem(v);toast('انربط الجهاز')})}
  if(x.drv==='at'){toast('جاي أطلب رمز من الشاشة…',8000);raw({op:'at1',ip:x.ip},c,15000,function(ok,d){if(!ok){toast(eMsg(d),4000);return}PC={x:x,c:c,fin:fin};sheet('<h2>رمز الشاشة</h2><p>طلع على الشاشة رمز من 6 خانات. اكتبه هنا.</p><input class="inp" id="pc" dir="ltr" maxlength="6" autocapitalize="characters" autocomplete="off"><button class="big" style="margin-top:12px" data-a="pcgo">اربط</button><button class="big bad" data-a="close">إلغاء</button>')});return}
  fin()}
@@ -223,7 +223,8 @@ function keySheet(k){EK=k;var hs=has(D,k),h='<h2>زر '+NM[k]+'</h2><p>'+(hs?'ت
  if(emHub())h+='<button class="big" data-a="read">اقراه من الريموت الأصلي</button>';
  if(/^(h1|h2|h3|av|tv|us)$/.test(k)&&has(D,'so'))h+='<button class="big'+(emHub()?' sec':'')+'" data-a="mac">خطوات: المصدر ثم الأسهم</button>';
  if(D.mode==='ir'&&Object.keys(D.k).length)h+='<button class="big sec" data-a="learn">تعليم بالتجربة</button>';
- if((D.x&&D.x[k])||(D.m&&D.m[k]))h+='<button class="big bad" data-a="reset">رجّع الزر مثل أول</button>';
+ if(D.drv==='mc')h+='<button class="big'+(hs?' sec':'')+'" data-a="mcl">علّم الزر بالتجربة</button>';
+ if((D.x&&D.x[k])||(D.m&&D.m[k])||(D.mk&&D.mk[k]))h+='<button class="big bad" data-a="reset">رجّع الزر مثل أول</button>';
  h+='<button class="big bad" style="color:var(--dim)" data-a="close">إلغاء</button>';sheet(h)}
 function readKey(){var hb=emHub(),k=EK,d=D;sheet('<h2>زر '+NM[k]+'</h2><p>وجّه الريموت الأصلي على القطعة واضغط زر '+NM[k]+' ضغطة وحدة قصيرة.</p><div class="note">جاي أنتظر الشعاع…</div><button class="big bad" data-a="close">إلغاء</button>');
  var req={op:'learn',em:{ip:hb.ip,mac:hb.mac,dt:hb.dt}};route(hb,req,function(ok,r){if(!ok){closeSheet();toast(eMsg(r),4000);return}d.x=d.x||{};d.x[k]=[99,38000,r.p.split(',').map(Number)];save();if(D===d){closeSheet();drawRem()}toast('انقرا زر '+NM[k])},34000,function(){})}
