@@ -93,7 +93,7 @@ function infPage(del){page(del?'حذف التطبيقات':'حالة البلا�
 function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function dec(s){return JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))))}
 function pack(d){var o={v:1,n:d.name,t:d.t};if(d.drv==='self'){var h=hubOf(d.br);if(!h)return null;o.c=h.code;return o}if(d.mode==='net'&&d.drv==='mc'){var g=brs().filter(function(x){return x.code===good[d.id]})[0]||hubOf(d.br)||brs()[0];if(!g||g.type!=='br')return null;o.d='mc';o.ip=d.ip;o.h=g.code;if(d.mk)o.mk=d.mk;return o}if(d.mode!=='ir')return null;if(d.t==='ac'){o.a=d.ai;return o}var i=irNum(d),z=i&&DB[i-N0];
- if(z&&Object.keys(z.k).length===Object.keys(d.k).length&&Object.keys(d.k).every(function(k){return z.k[k]&&same(z.k[k],d.k[k])}))o.i=i;else{o.k=d.k;if(d.x)o.x=d.x}return o}
+ if(z&&Object.keys(z.k).length===Object.keys(d.k).length&&Object.keys(d.k).every(function(k){return z.k[k]&&same(z.k[k],d.k[k])}))o.i=i;else o.k=d.k;if(d.x&&Object.keys(d.x).length)o.x=d.x;return o}
 function okCode(c){return Array.isArray(c)&&c.length>1&&c.length<8&&c.every(function(x){return typeof x==='number'||typeof x==='string'&&x.length<20||Array.isArray(x)&&x.length<1200&&x.every(function(y){return typeof y==='number'&&y>=0})})}
 function unpackR(s){var o;try{o=dec(s)}catch(e){toast('الرابط ناقص. انسخه كامل');return}
  if(!o||!TYN[o.t]){toast('الرابط مو من التطبيق');return}var name=String(o.n||TYN[o.t]).slice(0,30);

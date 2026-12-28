@@ -214,12 +214,16 @@ function drawRem(){$('remT').textContent=D.name;$('pad').classList.toggle('edit'
  $('pad').innerHTML=h}
 var hold=null,REP={vu:1,vd:1,cu:1,cd:1,up:1,dn:1,lf:1,rt:1};
 function stopHold(){if(hold){clearTimeout(hold);clearInterval(hold);hold=null}document.querySelectorAll('.dn.key').forEach(function(x){x.classList.remove('dn')})}
-$('pad').addEventListener('pointerdown',function(e){var b=e.target.closest('.key');if(!b||!b.dataset.k)return;var k=b.dataset.k;if(editing||!has(D,k))return;
- b.classList.add('dn');N.vibrate();press(D,k);
- if(REP[k]&&!(D.m&&D.m[k]))hold=setTimeout(function(){hold=setInterval(function(){if(busy<1)press(D,k)},D.mode==='net'?150:230)},480)});
-$('pad').addEventListener('pointerup',stopHold);
+/* الأزرار ما تمنع نزول الصفحة: إذا تحرك الإصبع نعتبرها سحب، وإذا ثبت أو ارتفع نعتبرها ضغطة */
+var PT=null;
+function fireKey(){var p=PT;if(!p)return;PT=null;clearTimeout(p.w);var k=p.k,b=p.b;b.classList.add('dn');N.vibrate();press(D,k);
+ if(!p.up&&REP[k]&&!(D.m&&D.m[k]))hold=setTimeout(function(){hold=setInterval(function(){if(busy<1)press(D,k)},D.mode==='net'?150:230)},380);if(p.up)setTimeout(function(){b.classList.remove('dn')},90)}
+function dropKey(){if(PT){clearTimeout(PT.w);PT=null}stopHold()}
+$('pad').addEventListener('pointerdown',function(e){var b=e.target.closest('.key');if(!b||!b.dataset.k)return;var k=b.dataset.k;if(editing||!has(D,k))return;dropKey();PT={k:k,b:b,id:e.pointerId,x:e.clientX,y:e.clientY};if(e.pointerType==='mouse'){fireKey();return}PT.w=setTimeout(fireKey,120)});
+$('pad').addEventListener('pointermove',function(e){if(PT&&e.pointerId===PT.id&&Math.hypot(e.clientX-PT.x,e.clientY-PT.y)>10)dropKey()});
+$('pad').addEventListener('pointerup',function(){if(PT){PT.up=true;fireKey();return}stopHold()});
+['pointercancel','pointerleave'].forEach(function(x){$('pad').addEventListener(x,dropKey)});
 $('pad').addEventListener('click',function(e){var b=e.target.closest('.key');if(!b||!b.dataset.k)return;if(editing||!has(D,b.dataset.k))keySheet(b.dataset.k);else if(e.detail===0)press(D,b.dataset.k)});
-['pointercancel','pointerleave'].forEach(function(x){$('pad').addEventListener(x,function(){stopHold()})});
 document.addEventListener('contextmenu',function(e){e.preventDefault()});
 /* ---------- تعديل زر ---------- */
 var EK=null,M=null;
