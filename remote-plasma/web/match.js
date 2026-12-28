@@ -100,3 +100,4 @@ Object.assign(ACT,{mpage:matchPage,mday:function(e){MF.d=+e.v;mDraw()},mlg:funct
 var stepTxt5=stepTxt;stepTxt=function(s){if(!s.hdg)return stepTxt5(s);var d=dev(s.d);return(d?d.name:'البلازما')+': HD'+s.hdg};
 var doStep5=doStep;doStep=function(s,cb){if(!s.hdg){doStep5(s,cb);return}var d=dev(s.d);if(!d){cb(false);return}route(d,{op:'src',go:s.hdg},function(ok){setTimeout(function(){cb(ok)},1200)},9000)};
 var home5=home;home=function(){home5();var t=document.querySelector('#home .tiles');if(t)t.insertAdjacentHTML('afterbegin',tile('mpage',ICO.star,'المباريات'))};
+hubSync();

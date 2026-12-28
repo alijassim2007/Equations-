@@ -8,7 +8,9 @@ window.nativeCb=function(i,st,d){var f=cbs[i];if(!f)return;if(st!=='wait')delete
 var hasIr=!!N.hasIr(),isTv=!!N.isTv(),devs=[],hubs=[];
 function load(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}}
 devs=load('devs');hubs=load('hubs');
-function save(){try{localStorage.setItem('devs',JSON.stringify(devs));localStorage.setItem('hubs',JSON.stringify(hubs))}catch(e){toast('ما كدرت أحفظ')}}
+/* البلازما نسميها بالاسم اللي كتبه الشخص، مو اسمها الأول */
+function hubSync(){devs.forEach(function(d){if(d.drv==='self'&&d.name){var h=hubOf(d.br);if(h)h.name=d.name}})}
+function save(){hubSync();try{localStorage.setItem('devs',JSON.stringify(devs));localStorage.setItem('hubs',JSON.stringify(hubs))}catch(e){toast('ما كدرت أحفظ')}}
 var tT;function toast(t,ms){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(function(){$('toast').classList.remove('on')},ms||2200)}
 var LT;function led(){document.querySelectorAll('.led').forEach(function(l){l.classList.add('on')});clearTimeout(LT);LT=setTimeout(function(){document.querySelectorAll('.led').forEach(function(l){l.classList.remove('on')})},140)}
 /* ---------- الطرق: مباشر على الشبكة، أو من بعيد عن طريق جهاز البيت ---------- */
@@ -260,7 +262,8 @@ function opts(){var h='<h2>'+esc(D.name)+'</h2><p>'+(D.mode==='net'?drvName(D.dr
  if(D.mode==='ir'&&D.t!=='ac')h+='';if(D.mode==='ir'&&(D.t==='tv'||D.t==='sat')&&Object.keys(D.k).length)h+='<button class="big" data-a="arr">الأزرار ملخبطة؟ رتّبها</button>';
  if(D.mode==='ir'&&D.v&&D.v.length>1)h+='<button class="big sec" data-a="alt">بدّل النسخة ('+(D.vi+1)+' من '+D.v.length+')</button>';
  if(D.drv==='self')h+='<button class="big" style="margin-top:14px" data-a="detect">اعرف رقم الشعاع لهذه البلازما</button>';
- if(D.drv==='self')h+='<button class="big" data-a="strong">خليها تشتغل لحالها بعد الطفي</button>';
+ if(D.drv==='self')h+='<button class="big" data-a="strong">خليها تشتغل لحالها بعد الطفي</button><button class="big sec" data-a="tvme">افتح شاشة التطبيق على البلازما</button><button class="big sec" data-a="tvhm">وقّف التشغيل من الشاشة الرئيسية</button>';
+ if(many(D)&&D.mode==='net'&&brs().length){var hb=hubOf(satHub(D));h+='<button class="big sec" style="margin-top:14px" data-a="sttvq">يم يا بلازما؟ · '+esc(hb?hb.name:satHub(D)===0?'ولا وحدة':'ما محددة')+'</button>'}
  h+='<button class="big bad" data-a="del">احذف الجهاز</button>';sheet(h)}
 function help(){sheet('<h2>شلون يشتغل؟</h2><p style="color:var(--ink)"><b>الشبكة:</b> موبايلك والجهاز على نفس الواي فاي أو على نقطة البث مالتك.<br><b>من بعيد:</b> جهاز أندرويد يبقى بالبيت وبيه هذا التطبيق، وتتحكم ببيانات الموبايل.<br><b>الشعاع:</b> من موبايل بيه مرسل شعاع، أو من قطعة برودلنك.<br><b>زر باهت:</b> يعني ما إله رمز. اضغطه وعلّمه.</p><p>مرسل الشعاع بهذا الموبايل: <b style="color:'+(hasIr?'var(--ok)':'#ff8d8f')+'">'+(hasIr?'موجود':'مو موجود')+'</b></p><p>أوامر التحكم من بعيد تنتقل مشفرة عن طريق خدمات عامة مجانية، ورمز الربط هو المفتاح. لا تعطيه لأحد.</p><p>يستعمل مشاريع مفتوحة: <span dir="ltr">Flipper-IRDB, python-broadlink, androidtvremote2, aiowebostv, Harrix-STB-Mote, ha-viark</span></p><button class="big" data-a="close">تمام</button>')}
 /* ---------- البلازما المربوطة تكول يا رمز وصلها، فينعرف رقمها بدون ما نراقبها ---------- */
