@@ -16,9 +16,9 @@ function understand(t0){var t=' '+arNum(nrm(t0)).replace(/[،.,؟!]/g,' ').repla
  if(has1(/مباراه|مباريات/)&&!num)return{l:'المباريات',go:matchPage};
  if((off||on)&&has1(/ (ال)?(ستلايت|رسيفر|دش) /))return key(devs.filter(function(d){return d.t==='sat'})[0],'pw','زر تشغيل الستلايت');
  if((off||on)&&has1(/بلازما|بلازمه|تلفزيون|تلفاز|شاشه/))return key(tv,'pw','زر تشغيل البلازما');
- if(num&&has1(/قناه|حول|حولي|دير|رقم|^ \d+ $/))return sat?{l:'قناة '+num,go:function(){zap(sat,num)}}:{err:'ضيف الستلايت أول'};
+ if(num&&has1(/قناه|حول|حولي|دير|رقم|^ \d+ $/))return sat||sats().length?{l:'قناة '+num,go:function(){satPick(function(d){satZap(d,num)})}}:{err:'ضيف الستلايت أول'};
  var best=null,bl=0,w=t.replace(/ (حول|حولي|دير|شغل|افتح|على|عل|لي|قناه|القناه|اريد|خلي) /g,' ').replace(/ (على|قناه|لي) /g,' ').trim(),st=function(x){return x.replace(/(^| )ال/g,'$1').trim()};if(w.length>1)chans.forEach(function(c){var n=st(nrm(c.n)),v=st(w),m=n===v?99:n.length>2&&(' '+v+' ').indexOf(' '+n+' ')>=0?n.length:v.length>2&&(' '+n+' ').indexOf(' '+v+' ')>=0?v.length-.5+(c.c?.2:0):0;if(m>bl){bl=m;best=c}});
- if(best)return best.c?sat?{l:best.n,go:function(){zap(sat,best.c)}}:{err:'ضيف الستلايت أول'}:{err:'اكتب رقم «'+best.n+'» بصفحة القنوات أول'};
+ if(best)return best.c?sat||sats().length?{l:best.n,go:function(){satPick(function(d){satZap(d,chNum(best,d))})}}:{err:'ضيف الستلايت أول'}:{err:'اكتب رقم «'+best.n+'» بصفحة القنوات أول'};
  var ap=/ (افتح|شغل|شغلي) (تطبيق )?(.+) $/.exec(t);if(ap&&tv&&tv.drv==='self'){var q2=ap[3].replace(/ على البلازما$/,'').trim();return{l:'فتح '+q2,go:function(){var b=hubOf(tv.br),r=nrm(APN[q2]||q2);raw({op:'apps'},b?b.code:'',12000,function(ok,x){if(!ok){toast(eMsg(x));return}var f=x.a.filter(function(y){return nrm(y[1]).indexOf(r)>=0||y[0].toLowerCase().indexOf(r)>=0||nrm(y[1]).indexOf(st(nrm(q2)))>=0})[0];if(!f){toast('ما لكيت «'+q2+'» على البلازما',3500);return}raw({op:'launch',p:f[0]},b?b.code:'',9000,function(k,m){if(!k)toast(eMsg(m))})})}}}
  return null}
 function sayCmd(){if(!N.canSay()){toast('موبايلك ما بيه خدمة الكتابة بالصوت');return}var i=++cid;cbs[i]=function(st,d){if(st!=='ok'){if(d)toast(eMsg(d));return}runSay(d)};N.say(i)}

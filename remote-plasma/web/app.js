@@ -29,15 +29,19 @@ var DK={},dkAsk=0;
 function direct(t,req,cb,no){var b=hubOf(t.br);if(t.drv!=='self'||req.op!=='key'||N.web||!b||!b.ip||!N.lan(b.ip)){no();return}raw({op:'key',drv:'es',ip:b.ip,k:req.k,tmo:1500},'',5000,function(ok,d){if(!ok){delete DK[b.id];no();return}DK[b.id]=Date.now();cb(true,d);if(Date.now()-dkAsk>600000){dkAsk=Date.now();DT=t;sheet('<h2>التطبيق على البلازما واقف</h2><p>جاي أتحكم بيها مباشر، بس الماوس والعرض وباقي الشغلات تحتاجه شغال. إذا شغّلته، ينفتح على البلازما كم ثانية ويرجع.</p><button class="big" data-a="dkgo">شغّله هسه</button><button class="big bad" style="color:var(--dim)" data-a="close">لا، خليه</button>')}})}
 var DT=null;
 function route(t,req,cb0,ms,say){var z=DK[t.br];if(z&&Date.now()-z<90000)direct(t,req,cb0,function(){route1(t,req,cb0,ms,say)});else route1(t,req,function(ok,d){if(!ok&&d==='home')direct(t,req,cb0,function(){wakeUp(t,function(w){if(w)route1(t,req,cb0,ms,say);else cb0(ok,d)})});else cb0(ok,d)},ms,say)}
-function route1(t,req,cb,ms,say){var key=t.id,P=[];
- if(t.drv!=='self'&&N.lan(t.ip))P.push('');brs(t.br).forEach(function(b){if(t.drv!=='self'||b.id===t.br)P.push(b.code)});
+/* أكثر من ستلايت: ما ندور ولا نجرب غير اللي اختاره الشخص */
+function sats(){return devs.filter(function(d){return d.t==='sat'})}
+function many(t){return t.t==='sat'&&t.drv!=='self'&&sats().length>1}
+function satHub(t){return t.tv!=null?t.tv:t.br||null}
+function route1(t,req,cb,ms,say){var key=t.id,P=[],one=many(t),hb=one?satHub(t):null;
+ if(t.drv!=='self'&&N.lan(t.ip))P.push('');brs(t.br).forEach(function(b){if(hb!=null?b.id===hb:t.drv!=='self'||b.id===t.br)P.push(b.code)});
  var g=good[key];if(g!=null&&P.indexOf(g)>0){P.splice(P.indexOf(g),1);P.unshift(g)}
  var i=0,last='nowifi';
- (function nx(){if(i>=P.length){delete good[key];if(t.drv!=='self'&&N.lan('')&&NETE[last]&&!(found[key]>Date.now()-60000)){found[key]=Date.now();refind(t,function(ok){if(ok)go('');else cb(false,last)});return}cb(false,last);return}go(P[i++])})();
+ (function nx(){if(i>=P.length){delete good[key];if(!one&&t.drv!=='self'&&N.lan('')&&NETE[last]&&!(found[key]>Date.now()-60000)){found[key]=Date.now();refind(t,function(ok){if(ok)go('');else cb(false,last)});return}cb(false,last);return}go(P[i++])})();
  function go(c){req.ip=t.ip;if(req.em)req.em.ip=t.ip;if(P.length>1&&c==='')req.tmo=1800;else delete req.tmo;raw(req,c,ms||9000,function(ok,d){if(ok){good[key]=c;cb(true,d);return}last=d;if(NETE[d])nx2();else cb(false,d)},say)}
- function nx2(){if(i<P.length)go(P[i++]);else{delete good[key];if(t.drv!=='self'&&N.lan('')&&!(found[key]>Date.now()-60000)){found[key]=Date.now();refind(t,function(ok){if(ok)go('');else cb(false,last)})}else cb(false,last)}}}
+ function nx2(){if(i<P.length)go(P[i++]);else{delete good[key];if(!one&&t.drv!=='self'&&N.lan('')&&!(found[key]>Date.now()-60000)){found[key]=Date.now();refind(t,function(ok){if(ok)go('');else cb(false,last)})}else cb(false,last)}}}
 /* العنوان يتغير بين الراوتر ونقطة البث، فندور عليه من جديد */
-function refind(t,cb){toast('جاي أدوّر على «'+t.name+'» بالشبكة…',9000);raw({op:'scan'},'',30000,function(ok,d){if(!ok){cb(false);return}var a=d.found.filter(function(x){return x.drv===t.drv}),m=a.filter(function(x){return t.ident&&x.ident===t.ident})[0];if(!m&&a.length===1&&(!t.ident||!a[0].ident))m=a[0];if(!m||m.ip===t.ip){cb(false);return}t.ip=m.ip;if(m.ctl)t.ctl=m.ctl;save();cb(true)})}
+function refind(t,cb){toast('جاي أدوّر على «'+t.name+'» بالشبكة…',9000);raw({op:'scan'},'',30000,function(ok,d){if(!ok){cb(false);return}var a=d.found.filter(function(x){return x.drv===t.drv}),m=a.filter(function(x){return t.ident&&x.ident===t.ident})[0];if(!m&&a.length===1&&(!t.ident||!a[0].ident))m=a[0];if(!m||m.ip===t.ip||devs.some(function(x){return x!==t&&x.drv===t.drv&&x.ip===m.ip})){cb(false);return}t.ip=m.ip;if(m.ctl)t.ctl=m.ctl;save();cb(true)})}
 /* ---------- الشعاع ---------- */
 var busy=0;
 function emit(em,code,done){var e=IR.encode(code),req={op:'tx',f:e.f,p:e.p.join(',')},h=hubs.filter(function(x){return x.id===em})[0];if(!h&&!hasIr){var z=emits()[0];if(z)h=hubOf(z[0])}busy++;led();
