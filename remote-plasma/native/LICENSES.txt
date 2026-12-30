@@ -7,6 +7,7 @@ FFmpeg n6.1.2 (h264 and hevc decoders only, unmodified), LGPL version 2.1 or lat
   License: https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html
 Hik-Connect protocol work: hikcloudstream and pyezvizapi, Apache License 2.0.
 Hik-Connect direct connection: pkg/ezviz from https://github.com/pedropaulovc/go2rtc, MIT License, Copyright (c) 2022 Alexey Khit.
+AC power limit codes: esphome-ir-lg by saikhurana98, Midea B9F5 notes by defl/esphome_midea_b2, and IRremoteESP8266 (LGPL-2.1).
 V380 protocol work: v380-mac and v380-SD-card-fetcher, MIT License.
 ZXing barcode reader, Apache License 2.0.
 
