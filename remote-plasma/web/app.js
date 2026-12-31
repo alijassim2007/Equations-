@@ -15,7 +15,7 @@ var tT;function toast(t,ms){$('toast').textContent=t;$('toast').classList.add('o
 var LT;function led(){document.querySelectorAll('.led').forEach(function(l){l.classList.add('on')});clearTimeout(LT);LT=setTimeout(function(){document.querySelectorAll('.led').forEach(function(l){l.classList.remove('on')})},140)}
 /* ---------- الطرق: مباشر على الشبكة، أو من بعيد عن طريق جهاز البيت ---------- */
 var SAY={accept:'وافق على الاتصال من على الشاشة',press:'وجّه الريموت الأصلي على القطعة واضغط الزر'};
-var ERR={timeout:'الجهاز ما جاوب. تأكد هو شغال ومربوط بالشبكة',refused:'الجهاز طافي أو مو على الشبكة',closed:'الاتصال انقطع، جرّب مرة ثانية',denied:'لازم توافق على الاتصال من على الشاشة',tls:'هالشاشة تحتاج نوع اتصال ثاني ما ندعمه هسه',nowifi:'الموبايل مو مربوط بشبكة. اربط الواي فاي أو شغّل نقطة البث',home:'جهاز البيت ما جاوب. تأكد هو شغال وبيه إنترنت',nonet:'ماكو إنترنت بالموبايل',nokey:'هذا الزر ما مدعوم بهذا الجهاز',needacc:'لازم تفعّل إذن التحكم على جهاز البيت',noir:'موبايلك ما بيه شعاع. لازم قطعة شعاع أو موبايل ثاني بيه شعاع',badcode:'الرمز مو صحيح',pair:'لازم تعيد ربط الشاشة برمز',full:'الستلايت مربوط بي أجهزة هواية. سد باقي التطبيقات',proto:'الجهاز ما فهم الاتصال',nolearn:'ما وصل شعاع من الريموت. قرّبه من القطعة وجرّب',auth:'الجهاز يطلب كلمة سر',notir:'هذا مو شعاع'};
+var ERR={timeout:'الجهاز ما جاوب. تأكد هو شغال ومربوط بالشبكة',refused:'الجهاز طافي أو مو على الشبكة',closed:'الاتصال انقطع، جرّب مرة ثانية',denied:'لازم توافق على الاتصال من على الشاشة',tls:'هالشاشة تحتاج نوع اتصال ثاني ما ندعمه هسه',nowifi:'الموبايل مو مربوط بشبكة. اربط الواي فاي أو شغّل نقطة البث',home:'جهاز البيت ما جاوب. تأكد هو شغال وبيه إنترنت',nonet:'ماكو إنترنت بالموبايل',nokey:'هذا الزر ما مدعوم بهذا الجهاز',needacc:'لازم تفعّل إذن التحكم على جهاز البيت',noir:'موبايلك ما بيه شعاع. لازم قطعة شعاع أو موبايل ثاني بيه شعاع',badcode:'الرمز مو صحيح',pair:'لازم تعيد ربط الشاشة برمز',full:'الستلايت مربوط بي أجهزة هواية. سد باقي التطبيقات',proto:'الجهاز ما فهم الاتصال',nolearn:'ما وصل شعاع من الريموت. قرّبه من القطعة وجرّب',auth:'الجهاز يطلب كلمة سر',notir:'هذا مو شعاع',keyno:'هذا الزر ما تسمح بيه البلازما',usemouse:'التطبيق المفتوح ما يقبل الأسهم. استعمل الماوس'};
 function eMsg(d){return ERR[d]||(/^blk/.test(d)?'القطعة رفضت الأمر. تأكد إن القفل مطفي من تطبيقها':'ما كدرت أتصل بالجهاز')}
 var NETE={timeout:1,refused:1,closed:1,home:1,nonet:1,nowifi:1,proto:1};
 function raw(req,code,ms,cb,say){var i=++cid;cbs[i]=function(s,d){if(s==='wait'){if(say)say(d);else toast(SAY[d]||d,6000);return}cb(s==='ok',s==='ok'?JSON.parse(d):d)};N.run(i,JSON.stringify(req),code||'',ms||9000)}
@@ -56,9 +56,10 @@ function hubOf(id){return hubs.filter(function(h){return h.id===id})[0]}
 var FB={sat:{up:'cu',dn:'cd',lf:'vd',rt:'vu',cu:'up',cd:'dn',vd:'lf',vu:'rt',bk:'ex',ex:'bk',li:'ok'},tv:{bk:'ex',ex:'bk',pw:'poff'}};
 function codeOf(d,k){if(d.mk&&d.mk[k])return{n:d.mk[k]};if(d.x&&d.x[k])return d.x[k];if(d.mode==='net'){var K=d.ks||[],f=FB[d.t][k];return K.indexOf(k)>=0?{n:k}:f&&K.indexOf(f)>=0&&d.drv!=='gm'?{n:f}:null}var g=FB[d.t][k];return d.k[k]||(g&&d.k[g])||null}
 function has(d,k){return!!((d.m&&d.m[k])||codeOf(d,k))}
+var EK='';
 function sendKey(d,k,done){var c=codeOf(d,k);if(!c){done&&done(false);return}
  if(c.n){busy++;led();var r={op:'key',drv:d.drv,k:c.n};['cred','ctl','port','ident'].forEach(function(x){if(d[x])r[x]=d[x]});
-  route(d,r,function(ok,m){busy=Math.max(0,busy-1);if(!ok)toast(eMsg(m),3500);else if(m.cred&&m.cred!==d.cred){d.cred=m.cred;save()}done&&done(ok)})}
+  route(d,r,function(ok,m){busy=Math.max(0,busy-1);if(!ok){EK=k;toast(eMsg(m),3500);EK='';if(m==='usemouse'&&cur==='rem'&&D===d&&window.openMouse)openMouse()}else if(m.cred&&m.cred!==d.cred){d.cred=m.cred;save()}done&&done(ok)})}
  else emit(d.em,c,done)}
 var macT=null;
 function runMacro(d,m){if(macT)return;var q=['so'];for(var i=0;i<m.n;i++)q.push(m.d);if(m.ok)q.push('ok');var i=0;
