@@ -1,0 +1,48 @@
+'use strict';
+/* ================= كاميرا بأكثر من عدسة ================= */
+function lBase(i){return String(i).split('#')[0]}
+function lUniq(L){return L.map(lBase).filter(function(x,i,a){return a.indexOf(x)===i})}
+function lNum(c){return c?c.ln||c.ln0||1:1}
+/* «باب 2»: العدسة الثانية من كاميرا الباب */
+var camGet15=camGet1;camGet1=function(id){var p=String(id).split('#'),c=camGet15(p[0]);return!c||p.length<2?c:Object.assign({},c,{id:id,n:c.n+' '+(+p[1]+1)})};
+var camReady15=camReady;camReady=function(ids,cb){camReady15(lUniq(ids),cb)};var camPush15=camPush;camPush=function(ids,cb){camPush15(lUniq(ids),cb)};
+var camMerge15=camMerge;camMerge=function(a,b){var L=camMerge15(a,b);b.forEach(function(x){L.forEach(function(y){if(y.id===x.id&&!y.ln0)y.ln0=x.ln0})});return L};
+/* ترتيب بيه عدسات منفصلة: البلازما تحتاج رقم كل عدسة */
+function lSame(a,b){a=lUniq(a);b=lUniq(b);return a.length===b.length&&a.every(function(x){return b.indexOf(x)>=0})}
+var layFor15=layFor;layFor=function(ids){var w=PPG.w.map(function(b){return b.id});return w.some(function(i){return i.indexOf('#')>0})&&lSame(ids,w)?ppOut(PPG):layFor15(ids)};
+function lIds(o){if(o&&o.ids&&o.lay&&o.lay.length&&o.k!=='win'){var w=o.lay.map(function(b){return b.id});if(w.some(function(i){return i.indexOf('#')>0})&&lSame(o.ids,w))o.ids=w}return o}
+var raw15=raw;raw=function(q,c,ms,cb,say){if(q.op==='camshow')lIds(q);if(q.op==='camauto'&&q.set)lIds(q.set);raw15(q,c,ms,cb,say)};
+/* ---------- صفحة العدسات ---------- */
+var LN={id:'',b:null};
+function lnPut(c,o){Object.assign(c,o);var q=Object.assign({op:'camset',id:c.id},o),t=camTv();if(c.me&&!N.web)raw(q,'',6000,function(){});if(c.tv&&t)raw(q,t,12000,function(ok,r){if(!ok)toast(r==='op'?'حدّث التطبيق على البلازما أول':eMsg(r),4000)})}
+function lnDia(n,la,big){var W=[],s=function(x,y,w,h,t){W.push('<div style="position:absolute;left:'+x*100+'%;top:'+y*100+'%;width:'+w*100+'%;height:'+h*100+'%;box-sizing:border-box;border:1px solid var(--body);background:var(--key2);border-radius:5px;display:grid;place-items:center;font-weight:700">'+(t+1)+'</div>')},i,b=big<n?big:0,k=[b];for(i=0;i<n;i++)if(i!==b)k.push(i);
+ for(i=0;i<n;i++)if(la===1)s(0,i/n,1,1/n,i);else if(la===2)s(i/n,0,1/n,1,i);else if(la===4)s(i%2*.5,Math.floor(i/2)/Math.ceil(n/2),.5,1/Math.ceil(n/2),i);else if(!i)s(0,0,(n-1)/n,1,k[0]);else s((n-1)/n,(i-1)/(n-1),1/n,1/(n-1),k[i]);
+ return'<div dir="ltr" style="position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;background:#000;border:2px solid var(--line);box-sizing:border-box;overflow:hidden">'+W.join('')+'</div>'}
+function lnPage(id){var c=camGet15(id);if(!c)return;LN.id=id;closeSheet();var n=lNum(c),rs=(c.rs||[]).slice(),la=c.la||0,h='<div class="lab" style="margin-top:0">كم عدسة بهاي الكاميرا؟</div>'+seg('lnn',c.ln||0,[[0,'تلقائي'],[1,'1'],[2,'2'],[3,'3'],[4,'4']])+'<div class="note" style="margin-top:10px">'+(c.ln?'':n>1?'التطبيق عرف إنها '+n+' عدسات. ':'')+'الكاميرا الثلاثية ترسل 3 صور فوق بعض، فالتطبيق يفصلها ويرتبها.</div>';
+ if(n>1){h+='<div class="lab">ترتيبها على الشاشة</div>'+lnDia(n,la,c.bl||0)+'<div class="chip wrap" style="margin-top:12px">'+[[0,'تملي لحالها'],[3,'وحدة كبيرة'],[2,'جنب بعض'],[4,'مربعات'],[1,'فوق بعض']].map(function(x){return'<button data-a="lna" data-v="'+x[0]+'" class="'+(la===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';if(!la)h+='<div class="note">«تملي لحالها» تختار الترتيب حسب شكل الشباك. وإذا وياها كاميرا ثانية على كل الشاشة، كل عدسة تاخذ مربع.</div>';
+  if(la===0||la===3)h+='<div class="lab">العدسة الكبيرة</div>'+seg('lnb',c.bl||0,Array.apply(null,Array(n)).map(function(x,i){return[i,String(i+1)]}));
+  if(camTv())h+='<button class="big sec" style="margin-top:14px" data-a="lnsep">كل عدسة لحالها، وأسحبها بكيفي</button>'}
+ h+='<div class="lab">تدوير الصورة</div>';for(var i=0;i<n;i++)h+='<div class="lab" style="margin:8px 0 6px">'+(n>1?'العدسة '+(i+1):'')+'</div><div class="chip wrap">'+[[0,'عدلة'],[1,'دوّرها يمين'],[3,'دوّرها يسار'],[2,'مقلوبة']].map(function(x){return'<button data-a="lnr" data-i="'+i+'" data-v="'+x[0]+'" class="'+((rs[i]||0)===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
+ page('العدسات والتدوير',h+'<div class="note" style="margin-top:12px">إذا الكاميرا معروضة على البلازما، التغيير يبين مباشر.</div>',camPage)}
+/* ---------- فصل العدسات بصفحة الترتيب ---------- */
+function lnSep(id){var c=camGet15(id),n=lNum(c),i=PP.w.findIndex(function(b){return b.id===id}),b=i>=0?PP.w[i]:null,rest=PP.w.filter(function(x){return lBase(x.id)!==id});if(rest.length+n>9){toast('لحد 9 شبابيك');return false}var A=[];for(var k=0;k<n;k++)A.push({id:id+'#'+k,x:0,y:0,w:.3,h:.3,q:b?b.q:PP.g?0:1});
+ PP.w=i>=0?PP.w.slice(0,i).concat(A,PP.w.slice(i+1)):rest.concat(A);PP.s=PP.w.indexOf(A[0]);if(PP.g||PP.w.length===n)ppLay(n===3&&PP.w.length===3?'o':'g');else A.forEach(function(a,k){var p=PL.k[1](n,k);a.x=p[0];a.y=p[1];a.w=p[2];a.h=p[3];ppFix(a)});if(PP.g)cfg.ppgd=1;ppKeep();return true}
+function lnJoin(id){var i=PP.w.findIndex(function(b){return lBase(b.id)===id}),q=PP.w[i].q;PP.w=PP.w.filter(function(b){return lBase(b.id)!==id});PP.w.splice(i,0,{id:id,x:0,y:0,w:.4,h:.4,q:q});PP.s=i;if(PP.g)ppLay('g');else ppFix(PP.w[i]);ppKeep()}
+var ppMax15=ppMax;ppMax=function(){return 9};
+function lnBar(){var x=$('ppc'),b=PP.w[PP.s];if(!x||!b)return;var id=lBase(b.id),n=lNum(camGet15(id)),cut=b.id.indexOf('#')>0;x.insertAdjacentHTML('afterbegin','<div class="two" style="margin-top:12px">'+(cut?'<button class="big sec" data-a="lnj" data-b="'+esc(id)+'">اجمع عدساتها</button>':n>1?'<button class="big sec" data-a="lns" data-b="'+esc(id)+'">افصل عدساتها ('+n+')</button>':'')+'<button class="big sec" data-a="lnp" data-b="'+esc(id)+'">العدسات والتدوير</button></div>')}
+var ppCtl15=ppCtl;ppCtl=function(){ppCtl15();lnBar()};
+var pipPage15=pipPage;pipPage=function(){pipPage15();document.querySelectorAll('#page [data-a="ppcam"]').forEach(function(e){if(PP.w.some(function(b){return lBase(b.id)===e.dataset.b}))e.classList.add('on')})};
+var ppcam15=ACT.ppcam;
+var caDraw15=caDraw;caDraw=function(){caDraw15();document.querySelectorAll('#page [data-a="cacam"]').forEach(function(e){if(CA.ids.some(function(i){return lBase(i)===e.dataset.b}))e.classList.add('on')});caOff()};var cacam15=ACT.cacam;
+Object.assign(ACT,{lnp:function(e){lnPage(e.b)},lnn:function(e){var c=camGet15(LN.id);lnPut(c,{ln:+e.v});lnPage(LN.id)},lna:function(e){lnPut(camGet15(LN.id),{la:+e.v});lnPage(LN.id)},lnb:function(e){lnPut(camGet15(LN.id),{bl:+e.v});lnPage(LN.id)},lnr:function(e){var c=camGet15(LN.id),r=[0,1,2,3].map(function(i){return(c.rs||[])[i]||0});r[+e.i]=+e.v;lnPut(c,{rs:r});lnPage(LN.id)},
+ lnsep:function(){PP=PPG;PP.w=PP.w.filter(function(b){return camGet1(b.id)});if(PP.w.some(function(b){return b.id.indexOf(LN.id+'#')===0})||lnSep(LN.id))pipPage()},lns:function(e){if(lnSep(e.b)){pipPage();if(PP.on)ppGo()}},lnj:function(e){lnJoin(e.b);pipPage();if(PP.on)ppGo()},
+ ppcam:function(e){var s=PP.w.findIndex(function(b){return b.id.indexOf(e.b+'#')===0});if(s<0){ppcam15(e);return}if(PP.w[PP.s]&&lBase(PP.w[PP.s].id)===e.b){PP.w=PP.w.filter(function(b){return lBase(b.id)!==e.b});PP.s=0;ppKeep();pipPage();if(PP.on)ppGo()}else{PP.s=s;ppBox();ppCtl();toast('اضغط عليها مرة ثانية حتى تنشال',2500)}},
+ cacam:function(e){if(CA.ids.some(function(i){return i.indexOf(e.b+'#')===0})){CA.ids=CA.ids.filter(function(i){return lBase(i)!==e.b});caDraw()}else cacam15(e)}});
+var camOpt15=camOpt;camOpt=function(c){camOpt15(c);var x=document.querySelector('#sheet [data-a="cmdel"]');if(x)x.insertAdjacentHTML('beforebegin','<button class="big sec" data-a="lnp" data-b="'+esc(c.id)+'">العدسات والتدوير'+(lNum(c)>1?' ('+lNum(c)+')':'')+'</button>')};
+/* ================= تفتح لحالها، وبدون إنترنت ================= */
+/* منو تفتح من نفس الراوتر بدون إنترنت */
+function camOff(c){return c.via==='net'||c.via==='p2p'?'اخترت «الإنترنت دائمًا». رجعها «تلقائي» من خياراتها':c.k==='hik'&&!c.lp?'تحتاج كلمة سر جهاز التسجيل، من خيارات الكاميرا':''}
+function caOff(){var p=$('page');if(!CA.on||!p||$('caof'))return;var L=lUniq(CA.k==='win'?PPW.w.map(function(b){return b.id}):CA.ids).map(camGet15).filter(Boolean);if(!L.length)return;p.insertAdjacentHTML('beforeend','<div id="caof"><div class="lab">إذا ماكو إنترنت</div>'+L.map(function(c){var b=camOff(c);return'<div class="row"><b>'+(b?'— ':'✓ ')+esc(c.n)+'</b><small style="color:'+(b?'var(--amber)':'var(--ok)')+'">'+(b||'تفتح من نفس الراوتر')+'</small></div>'}).join('')+'<div class="note">البلازما والكاميرات لازم يكونون على نفس الراوتر، والراوتر شغال. الإنترنت مو مهم.</div></div>')}
+function auGo(){if(!camTv()){toast('اربط البلازما أول');return}toast('جاي أفعّلها…',15000);raw({op:'camauto'},camTv(),12000,function(ok,r){if(!ok){toast(r==='op'?'حدّث التطبيق على البلازما أول':eMsg(r),4500);return}var g=r.g||{},ids=(g.ids||[]).filter(camGet1);if(!ids.length)ids=PPG.w.length?PPG.w.map(function(b){return b.id}).filter(camGet1):CM.l.slice(0,9).map(function(c){return c.id});CA={on:true,k:PPW.on&&PPW.w.length?'win':g.k||'grid',w:1,q:g.q0||0,ids:ids};if(CA.k==='win'&&!PPW.w.length)CA.k='grid';caSave(false);setTimeout(function(){raw({op:'autost'},camTv(),15000,function(ok,s){caDraw();if(ok&&!(s.acc||s.home||s.nls))ACT.asfix();else if(ok)toast('تمام. اطفي البلازما من الكهرباء وشغلها حتى تتأكد',5000)})},900)})}
+ACT.auone=auGo;
+var camDraw15=camDraw;camDraw=function(){camDraw15();if(!CM.l.length||!camTv())return;var b=document.querySelector('#page [data-a="caopen"]');if(!b)return;b.textContent='خيارات فتحها لحالها';b.closest('.two').insertAdjacentHTML('beforebegin','<button class="big sec" data-a="auone">خليها تفتح لحالها أول ما تشتغل البلازما</button>')};
