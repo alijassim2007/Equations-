@@ -259,7 +259,7 @@ function learn(){var base=null;['vu','ok','me','mu','cu','n1','pw'].forEach(func
 /* ---------- خيارات الجهاز ---------- */
 function opts(){var h='<h2>'+esc(D.name)+'</h2><p>'+(D.mode==='net'?drvName(D.drv)+(D.ip?' · <span dir="ltr">'+esc(D.ip)+'</span>':''):'شعاع')+'</p><div class="lab">اسم الجهاز</div><input class="inp" id="nm" maxlength="30" value="'+esc(D.name)+'"><button class="big" style="margin-top:10px" data-a="ren">احفظ الاسم</button>'+roomBox();
  var e=emits();if(D.mode==='ir'&&e.length&&(e.length>1||D.em!==e[0][0]))h+='<div class="lab">منو يرسل الشعاع؟</div>'+seg('dem',D.em||'phone',e)+'<div style="height:12px"></div>';
- var num=irNum(D);if(num)h+='<div class="code" style="background:var(--bg);margin-top:14px"><small>رقم الشعاع لهذا الجهاز</small><b dir="ltr">'+num+'</b>'+qrSvg('RP2:'+num+';')+'<small>اكتبه أو اقراه بأي موبايل بيه شعاع وبيه التطبيق</small></div>';
+ var num=irNum(D);if(window.ixOpt&&D.mode==='ir'&&(D.t==='tv'||D.t==='sat'))h+=ixOpt(num);else if(num)h+='<div class="code" style="background:var(--bg);margin-top:14px"><small>رقم الشعاع لهذا الجهاز</small><b dir="ltr">'+num+'</b>'+qrSvg('RP2:'+num+';')+'<small>اكتبه أو اقراه بأي موبايل بيه شعاع وبيه التطبيق</small></div>';
  if(D.mode==='ir'&&D.t!=='ac')h+='';if(D.mode==='ir'&&(D.t==='tv'||D.t==='sat')&&Object.keys(D.k).length)h+='<button class="big" data-a="arr">الأزرار ملخبطة؟ رتّبها</button>';
  if(D.mode==='ir'&&D.v&&D.v.length>1)h+='<button class="big sec" data-a="alt">بدّل النسخة ('+(D.vi+1)+' من '+D.v.length+')</button>';
  if(D.drv==='self')h+='<button class="big" style="margin-top:14px" data-a="detect">اعرف رقم الشعاع لهذه البلازما</button>';

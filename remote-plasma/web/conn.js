@@ -13,9 +13,10 @@ function cnAsk(d,n){var b=hubOf(d.br);if(!b||CN[d.id]>Date.now()-25000&&!n)retur
  if(r==='op'){CN[d.id]=0;setAlive(d,1);return}if(r==='slow'||n>1&&cnHeard(b.code)<12000){CN[d.id]=0;setAlive(d,4);return}
  if(n<2){if(!alive[d.id])setAlive(d,7);cnNudge(b.code);setTimeout(function(){cnAsk(d,n+1)},1200*(n+1));return}
  CN[d.id]=0;if(r==='nonet'||r==='nowifi'){setAlive(d,6);return}
- if(N.near&&b.ip&&N.lan(b.ip)){var i=++cid;cbs[i]=function(s,v){setAlive(d,v==='1'?5:v==='2'?4:3);if(v==='1')cnWake(d,b)};N.near(i,b.ip)}else setAlive(d,3)})}
-/* الجهاز شغال وتطبيقنا واقف: نصحّيه بالخلفية بدون رسائل */
-var CNW={};function cnWake(d,b){if(CNW[b.id]>Date.now()-60000)return;CNW[b.id]=Date.now();raw({op:'wake',ip:b.ip},'',25000,function(ok,r){if(ok&&r.n)setTimeout(function(){cnAsk(d,0)},2500)})}
+ if(N.near&&b.ip&&N.lan(b.ip)){var i=++cid;cbs[i]=function(s,v){setAlive(d,v==='1'?5:v==='2'?4:3)};N.near(i,b.ip)}else setAlive(d,3)})}
+/* تشغيل التطبيق على البلازما يطلع على شاشتها ويقطع المشاهدة، فما يصير أبد إلا إذا الشخص ضغط الزر بنفسه */
+var CNK=false,wakeUp19=wakeUp;wakeUp=function(t,cb){if(CNK){CNK=false;wakeUp19(t,cb);return}cb(false);if(Date.now()-dkAsk<600000||!(hubOf(t.br)||{}).ip)return;dkAsk=Date.now();DT=t;sheet('<h2>البلازما ما جاوبت</h2><p>يمكن تطبيقنا واقف عليها. إذا شغّلته من هنا، ينفتح على شاشتها كم ثانية ويقطع اللي جاي ينشاف.</p><button class="big" data-a="dkgo">شغّله هسه</button><button class="big bad" style="color:var(--dim)" data-a="close">لا، خليه</button>')};
+ACT.dkgo=function(){closeSheet();woke=0;CNK=true;wakeUp(DT,function(w){if(w)delete DK[DT.br];toast(w?'اشتغل':'ما كدرت أشغله. افتحه من البلازما',4000)})};
 pulse=function(){devs.forEach(function(d){if(d.mode!=='net')return;if(d.drv==='self')cnAsk(d,0);else if(N.lan(d.ip))raw({op:'ping',ip:d.ip,drv:d.drv,port:d.port||0},'',4000,function(ok){if(ok){CN['p'+d.id]=0;setAlive(d,1);return}var k='p'+d.id;CN[k]=(CN[k]||0)+1;if(CN[k]>1)setAlive(d,3);else setTimeout(function(){if(CN[k]===1)raw({op:'ping',ip:d.ip,drv:d.drv,port:d.port||0},'',5000,function(y){if(y){CN[k]=0;setAlive(d,1)}else{CN[k]=2;setAlive(d,3)}})},1500)});
  else{var c=brs(d.br)[0];if(c)raw({op:'ping',ip:d.ip,drv:d.drv,port:d.port||0},c.code,7000,function(ok,r){setAlive(d,ok?1:CNE[r]&&r!=='timeout'&&r!=='refused'||r==='op'?0:3)})}})};
 /* إذا وحدة ما تجاوب نرجع نسألها أسرع، بدل ما ننتظر */
